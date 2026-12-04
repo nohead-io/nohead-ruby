@@ -45,7 +45,7 @@ class ContractTest < Minitest::Test
     ->(nohead) { nohead.webhooks.secrets.list("wh_01J9ZQ3F8X", limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.audit_events.list(limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.records.list("posts", rich_text: "html") },
-    ->(nohead) { nohead.records.get("rec_01J9ZQ3F8X", rich_text: "markdown") },
+    ->(nohead) { nohead.records.get("rec_01J9ZQ3F8X", rich_text: "text") },
     ->(nohead) { nohead.records.create("posts", data: { body: "# Hi" }, rich_text: "markdown") },
     ->(nohead) { nohead.records.update("rec_01J9ZQ3F8X", data: { body: "# Hey" }, rich_text: "markdown") },
     ->(nohead) { nohead.records.delete("rec_01J9ZQ3F8X", rich_text: "html") },
