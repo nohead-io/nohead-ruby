@@ -62,8 +62,8 @@ module Nohead
     # on_retry::    Called with a RetryEvent before each retry's wait, for
     #               example to log it.
     # rich_text::   How rich text fields read in the records and drafts
-    #               returned: "document" (the API's default), "html" or
-    #               "markdown". A method's own `rich_text:` wins.
+    #               returned: "document" (the API's default), "html",
+    #               "markdown" or "text". A method's own `rich_text:` wins.
     #
     # An empty string is the same as leaving an option out.
     def initialize(api_key: nil, base_url: nil, project_id: nil, max_retries: 2, timeout: 60,

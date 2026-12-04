@@ -52,7 +52,7 @@ module Nohead
       # relation too: "author.photo" embeds the author, and the author's photo
       # under the author's own `expanded`.
       # Methods that return records or drafts take `rich_text:` ("document",
-      # "html" or "markdown"): how their rich text fields read.
+      # "html", "markdown" or "text"): how their rich text fields read.
       def list(collection, filter: nil, sort: nil, expand: nil, limit: nil, cursor: nil, rich_text: nil)
         @client.paginate("records_list", path: { collection_id: collection }, query: {
                            filter: filter, sort: sort, expand: expand, limit: limit, cursor: cursor

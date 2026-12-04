@@ -132,7 +132,7 @@ nohead.drafts.merge(draft.id) # or drafts.schedule(draft.id, merge_at: ...)
 
 ## Rich text
 
-A rich text field is written as Markdown or as a document (ProseMirror JSON), and reads as a document unless you ask for HTML or Markdown with `rich_text:`, for the whole client or for one call:
+A rich text field is written as Markdown or as a document (ProseMirror JSON), and reads as a document unless you ask for HTML, Markdown or plain text with `rich_text:`, for the whole client or for one call:
 
 ```ruby
 nohead.records.create("posts", data: { body: "## Hello\n\nWritten in **Markdown**." })
@@ -140,13 +140,15 @@ nohead.records.create("posts", data: { body: "## Hello\n\nWritten in **Markdown*
 nohead = Nohead::Client.new(rich_text: "html")
 nohead.records.get(id).data["body"] # an HTML string
 nohead.records.get(id, rich_text: "markdown").data["body"] # a Markdown string
+nohead.records.get(id, rich_text: "text").data["body"][0, 160] # an excerpt
 ```
 
-- With `"html"` or `"markdown"`, the field's value is a string instead of the document, in records embedded with `expand:` too. `"document"` is the default.
+- With `"html"`, `"markdown"` or `"text"`, the field's value is a string instead of the document, in records embedded with `expand:` too. `"document"` is the default.
 - The methods that return records or drafts take `rich_text:`, and so does `records.diff`, for its changes' `before` and `after` (a revert preview's `changes` follow it too); a call's value wins over the client's, and other methods never send it.
 - HTML has every text and attribute escaped, ready to put in a page. Images come with their URLs, so they need no `expand:`.
 - Record history (`records.revisions.list` and `get`) and webhook events keep documents.
-- A string you write is read as Markdown, so write back Markdown or the document, never the HTML: with `rich_text: "html"` on the client, writes answer with HTML too.
+- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too), the text a field's `min_length` and `max_length` count.
+- A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `rich_text: "html"` on the client, writes answer with HTML too.
 
 ## Pagination
 
