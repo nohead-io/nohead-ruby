@@ -9,6 +9,6 @@ group :development do
   gem "json_schemer", "~> 2.5" # the contract test
   gem "minitest", "~> 6.1"
   gem "rake", "~> 13.4"
-  gem "rubocop", "~> 1.92"
+  gem "rubocop", "~> 1.93"
   gem "standardwebhooks", "~> 1.3" # the webhook conformance test
 end
