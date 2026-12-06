@@ -58,9 +58,9 @@ nohead = Nohead::Client.new(
 
 | Option | Default | |
 |---|---|---|
-| `api_key:` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only). Required. |
+| `api_key:` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token. Required. |
 | `base_url:` | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API. |
-| `project_id:` | the key's project | Looked up once with `GET /v1/me` when omitted. |
+| `project_id:` | the key's project | Looked up once with `GET /v1/me` when omitted. Given, it's sent as `Nohead-Project`, which a connection needs. |
 | `max_retries:` | `2` | See [retries](#retries-and-idempotency). |
 | `timeout:` | `60` | The longest wait in seconds without progress, per attempt: connecting, waiting for the response, and between reads and writes of a body. A response that keeps arriving doesn't time out. |
 | `headers:` | `{}` | Added to every request. |
@@ -77,6 +77,17 @@ nohead.with_options(timeout: 5, max_retries: 0).records.get(id)
 ```
 
 API keys belong to a project, so methods like `collections.list` need no project ID. Collections can be named by ID or slug everywhere.
+
+An app that signs people in to Nohead with OAuth calls the API with the connection's access token in place of a key. A connection can reach several projects: `projects.list` lists them, and `organizations.list` their organizations, with what the person's role allows in each. A client given one as `project_id:` works in that project, so list projects with a client given none:
+
+```ruby
+nohead = Nohead::Client.new(api_key: access_token)
+nohead.projects.list.each { |project| puts project.name }
+
+website = Nohead::Client.new(api_key: access_token, project_id: "prj_...")
+```
+
+An access token lasts an hour: make a new client with the one your OAuth library refreshes.
 
 ## Records
 
@@ -366,8 +377,10 @@ The API's resources come back as `Nohead::NoheadObject`s.
 | `feature_flags` | `list` |
 | `me` | `get` |
 | `health` | `check` |
+| `projects` | `list` (a connection's) |
+| `organizations` | `list` (a connection's) |
 
-The SDK covers every operation an API key can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
+The SDK covers every operation an API key or a connection can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
 
 ## Development
 
@@ -392,7 +405,7 @@ gem build nohead.gemspec
 
 - `openapi.json` is the API's published contract. `rake generate` derives the operation table, `lib/nohead/operations.rb`, from it.
 - The methods are written by hand.
-- `test/contract_test.rb` runs every call in `test/calls.rb`. It fails when an API-key operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it.
+- `test/contract_test.rb` runs every call in `test/calls.rb`. It fails when an operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it.
 - The unit tests answer with `test/fake_transport.rb`, which checks every request to the API and every reply against `openapi.json`, so a fixture can't drift from the API. Wrap a reply that breaks the contract on purpose (a gateway's HTML page, an unknown error type) in `raw(...)`.
 - `test/network_test.rb` runs the real transport (Net::HTTP) against an HTTP server on 127.0.0.1, `test/local_server.rb`, for what goes over the wire: lengths, timeouts, redirects and broken replies.
 - A test that makes no assertions fails.

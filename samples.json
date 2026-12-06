@@ -41,6 +41,8 @@
   "migrations_create": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nresult = nohead.migrations.create(\"posts\", field_id: \"fld_01J9ZQ3F8X\", type: \"long_text\", dry_run: true)\n",
   "migrations_get": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nresult = nohead.migrations.get(\"mig_01J9ZQ3F8X\")\n",
   "migrations_list": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nnohead.migrations.list(\"posts\").each do |migration|\n  puts migration\nend\n",
+  "organizations_list": "require \"nohead\"\n\nnohead = Nohead::Client.new(api_key: access_token)\n\nnohead.organizations.list.each do |organization|\n  puts organization\nend\n",
+  "projects_list": "require \"nohead\"\n\nnohead = Nohead::Client.new(api_key: access_token)\n\nnohead.projects.list(organization_id: \"org_01J9ZQ3F8X\").each do |project|\n  puts project\nend\n",
   "projects_search": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nnohead.search(\"hello\", collections: [\"posts\"], filter: { published_at: { exists: true } }).each do |record|\n  puts record\nend\n",
   "record_drafts_list": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nnohead.records.drafts(\"rec_01J9ZQ3F8X\").each do |draft|\n  puts draft\nend\n",
   "record_revisions_get": "require \"nohead\"\n\nnohead = Nohead::Client.new\n\nresult = nohead.records.revisions.get(\"rec_01J9ZQ3F8X\", 1)\n",

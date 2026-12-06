@@ -31,7 +31,7 @@ module Nohead
     MAX_RETRY_AFTER = 60
 
     attr_reader :records, :revisions, :drafts, :collections, :fields, :migrations, :assets, :webhooks,
-                :audit_events, :feature_flags, :me, :health
+                :audit_events, :feature_flags, :me, :health, :projects, :organizations
 
     # The key's project ID, looked up once, and once at a time, for a client
     # and its copies (with_options).
@@ -48,7 +48,8 @@ module Nohead
     private_constant :ProjectLookup
 
     # api_key::     A project API key ("nohead_sk_...", or "nohead_pk_..." when
-    #               published-only). Defaults to NOHEAD_API_KEY.
+    #               published-only), or a connection's access token. Defaults
+    #               to NOHEAD_API_KEY.
     # base_url::    The API's address, an http or https URL. Defaults to
     #               NOHEAD_API_URL, as the CLI reads it, then https://api.nohead.io.
     # project_id::  The key's project. Looked up once with GET /v1/me when omitted.
@@ -76,6 +77,7 @@ module Nohead
       @base_url = checked_base_url(present(base_url) || from_env || DEFAULT_BASE_URL,
                                    from_env ? "NOHEAD_API_URL" : "base_url")
       @project = ProjectLookup.new(present(project_id))
+      @given_project = present(project_id)
       @max_retries = max_retries
       @timeout = timeout
       @headers = merge_headers({}, headers.to_h)
@@ -113,7 +115,7 @@ module Nohead
     def project_id
       @project.get do
         me = request("me_get")
-        me.api_key or raise Error, "The credentials are not a project API key"
+        me.api_key or raise Error, "The credentials are not a project API key: pass project_id"
         me.api_key.project_id
       end
     end
@@ -199,6 +201,8 @@ module Nohead
       @feature_flags = Resources::FeatureFlags.new(self)
       @me = Resources::Me.new(self)
       @health = Resources::Health.new(self)
+      @projects = Resources::Projects.new(self)
+      @organizations = Resources::Organizations.new(self)
     end
 
     # The parsed body of a 2xx response, and its status.
@@ -302,12 +306,16 @@ module Nohead
     # The SDK's headers, then the client's `headers:`, then the ones request
     # options set, which win.
     def request_headers(method, body, idempotency_key, change_note, if_match)
-      headers = merge_headers({
-                                "Accept" => "application/json",
-                                "Authorization" => "Bearer #{@api_key}",
-                                "Nohead-Client" => "sdk-ruby/#{VERSION}",
-                                "User-Agent" => "nohead-ruby/#{VERSION} ruby/#{RUBY_VERSION}"
-                              }, @headers)
+      defaults = {
+        "Accept" => "application/json",
+        "Authorization" => "Bearer #{@api_key}",
+        "Nohead-Client" => "sdk-ruby/#{VERSION}",
+        "User-Agent" => "nohead-ruby/#{VERSION} ruby/#{RUBY_VERSION}"
+      }
+      # A connection reaches several projects: this keeps a request to the
+      # client's, where collections resolve by slug. An API key's has one.
+      defaults["Nohead-Project"] = @given_project if @given_project
+      headers = merge_headers(defaults, @headers)
       options = {}
       options["Content-Type"] = "application/json" unless body.nil?
       options["Idempotency-Key"] = present(idempotency_key) || SecureRandom.uuid unless method == "GET"
