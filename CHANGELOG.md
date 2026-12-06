@@ -5,6 +5,12 @@ Changes to the `nohead` gem that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- Audit events' `resource` carries `title`: for a record's events and its
+  drafts', the record's title as it is now; null for other resources, and
+  without `records:read`.
+
 ## 0.29.0
 
 - `api_key:` takes a callable that returns the key, called before each
