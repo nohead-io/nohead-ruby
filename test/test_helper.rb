@@ -96,7 +96,8 @@ module Helpers
     {
       id: id, object: "record", collection_id: "col_1", collection: "posts", published_at: nil,
       revision: 1, schema_version: 1, deleted_at: nil, purge_after: nil, history_pruned_through: nil,
-      data: data, created_at: "2026-10-02T12:00:00.000Z", updated_at: "2026-10-02T12:00:00.000Z"
+      data: data, editor_url: "https://app.nohead.io/projects/prj_1/collections/col_1/records/#{id}",
+      created_at: "2026-10-02T12:00:00.000Z", updated_at: "2026-10-02T12:00:00.000Z"
     }
   end
 
