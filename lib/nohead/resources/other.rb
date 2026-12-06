@@ -20,6 +20,30 @@ module Nohead
       end
     end
 
+    # The projects a connection covers. Needs a connection's access token: an
+    # API key has one project, and the API refuses it.
+    class Projects < Resource
+      # `organization_id` lists one organization's; `deleted: true` lists
+      # deleted projects instead (restorable until their purge_after).
+      def list(organization_id: nil, deleted: nil, limit: nil, cursor: nil)
+        @client.paginate("projects_list",
+                         query: { filter: { organization_id: organization_id, deleted: deleted },
+                                  limit: limit, cursor: cursor })
+      end
+    end
+
+    # The organizations of the projects a connection covers, each with the
+    # person's role and the permissions it gives. Needs a connection's access
+    # token: an API key has one project, and the API refuses it.
+    class Organizations < Resource
+      # `deleted: true` lists deleted organizations instead (restorable until
+      # their purge_after).
+      def list(deleted: nil, limit: nil, cursor: nil)
+        @client.paginate("organizations_list",
+                         query: { filter: { deleted: deleted }, limit: limit, cursor: cursor })
+      end
+    end
+
     # Feature flags evaluated for the key's project.
     class FeatureFlags < Resource
       # Flags evaluated for the key's project.
@@ -30,7 +54,8 @@ module Nohead
 
     # The credentials the client uses.
     class Me < Resource
-      # The API key: its project, scopes, published_only and expiry.
+      # The caller: an API key, with its project, scopes, published_only and
+      # expiry, or the person a connection's token acts for.
       def get
         @client.request("me_get")
       end

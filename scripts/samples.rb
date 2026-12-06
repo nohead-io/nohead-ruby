@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Writes samples.json: for each API-key operation, a Ruby code sample that
-# calls it, from the calls in test/calls.rb (which the contract test checks
+# Writes samples.json: for each operation, a Ruby code sample that calls
+# it, from the calls in test/calls.rb (which the contract test checks
 # against the contract). The docs repository's daily samples workflow pulls
 # them into the API reference (x-codeSamples).
 #
@@ -30,6 +30,16 @@ def item_name(operation)
   ITEMS.find { |prefix, _| operation.start_with?(prefix) }&.last || operation.split("_").first.delete_suffix("s")
 end
 
+# Operations an API key can't call are a connection's: its access token, from
+# signing the person in with OAuth, takes the key's place.
+CONNECTION_ONLY = JSON.parse(File.read(File.join(root, "openapi.json"), encoding: "UTF-8"))
+                      .fetch("paths").values.flat_map(&:values).filter_map do |operation|
+  next unless operation.is_a?(Hash) # a path's `parameters`
+
+  security = operation["security"]
+  operation["operationId"] if security&.any? && security.none? { |s| s.key?("apiKey") }
+end.to_set
+
 # The source of each lambda's body in Calls::EVERY_CALL, in order.
 source = File.read(File.join(root, "test/calls.rb"), encoding: "UTF-8")
 array = Prism.parse(source).value.breadth_first_search do |node|
@@ -55,7 +65,8 @@ Calls::EVERY_CALL.zip(bodies).each do |call, body|
               else
                 "result = #{body}"
               end
-  samples[operation] ||= "#{requires}\n\nnohead = Nohead::Client.new\n\n#{statement}\n"
+  client = CONNECTION_ONLY.include?(operation) ? "Nohead::Client.new(api_key: access_token)" : "Nohead::Client.new"
+  samples[operation] ||= "#{requires}\n\nnohead = #{client}\n\n#{statement}\n"
 end
 
 File.write(File.join(root, "samples.json"), "#{JSON.pretty_generate(samples.sort.to_h)}\n")

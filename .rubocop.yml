@@ -32,6 +32,10 @@ Metrics/CyclomaticComplexity:
   Max: 12
 Metrics/PerceivedComplexity:
   Max: 12
+# Generated from the contract, one line per operation.
+Metrics/ModuleLength:
+  Exclude:
+    - lib/nohead/operations.rb
 Metrics/BlockLength:
   Exclude:
     - test/**/*

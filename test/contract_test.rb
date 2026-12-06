@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Every API-key operation in the contract must be reachable from the SDK's
+# Every operation in the contract must be reachable from the SDK's
 # public methods, every request must match its operation (method, path,
 # declared query parameters and their values, and the JSON body), and every
 # declared query parameter must be sent by some call. A new operation or query
@@ -30,6 +30,8 @@ class ContractTest < Minitest::Test
     ->(nohead) { nohead.records.search("posts", "hello", limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.search("hello", limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.collections.list(limit: 5, cursor: "cur_x") },
+    ->(nohead) { nohead.projects.list(deleted: true, limit: 5, cursor: "cur_x") },
+    ->(nohead) { nohead.organizations.list(deleted: true, limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.records.scheduled_changes("posts", sort: "-at", limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.records.drafts("rec_01J9ZQ3F8X", limit: 5, cursor: "cur_x") },
     ->(nohead) { nohead.drafts.list("posts", sort: "updated_at", limit: 5, cursor: "cur_x") },

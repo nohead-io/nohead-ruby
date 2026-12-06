@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# One call per API-key operation, with arguments as the docs should show
+# One call per operation, with arguments as the docs should show
 # them. The contract test runs every call against the contract, and
 # scripts/samples.rb turns each into the API reference's code sample for the
 # operation it calls (samples.json).
@@ -89,7 +89,9 @@ module Calls
     ->(nohead) { nohead.audit_events.list(filter: { type: "record.*", resource_type: %w[record draft] }, sort: "created_at") },
     ->(nohead) { nohead.feature_flags.list },
     ->(nohead) { nohead.me.get },
-    ->(nohead) { nohead.health.check }
+    ->(nohead) { nohead.health.check },
+    ->(nohead) { nohead.projects.list(organization_id: "org_01J9ZQ3F8X") },
+    ->(nohead) { nohead.organizations.list }
   ].freeze
 
   # The reply to any of the calls above: the contract's example of the

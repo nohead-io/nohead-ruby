@@ -171,7 +171,21 @@ class ClientTest < Minitest::Test
     me = { object: "principal", type: "user", user: user, api_key: nil }
     nohead, = client([json(200, me)], project_id: nil)
     error = assert_raises(Nohead::Error) { nohead.collections.list }
-    assert_match(/not a project API key/, error.message)
+    assert_match(/not a project API key: pass project_id/, error.message)
+  end
+
+  def test_names_the_project_it_is_given_as_a_connection_needs
+    nohead, transport = client([page([])], project_id: "prj_7")
+    nohead.records.list("posts").to_a
+    nohead.with_options(timeout: 5).collections.list.to_a
+    assert_equal(%w[prj_7 prj_7], transport.requests.map { |r| r.headers["Nohead-Project"] })
+  end
+
+  def test_lists_a_connections_projects_and_organizations_without_one
+    nohead, transport = client([page([])], api_key: "access_token", project_id: nil)
+    nohead.projects.list.to_a
+    nohead.organizations.list.to_a
+    assert_equal ["/v1/projects", "/v1/organizations"], transport.requests.map(&:path)
   end
 
   def test_objects_read_like_the_api
