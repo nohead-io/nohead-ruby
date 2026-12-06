@@ -48,8 +48,9 @@ module Nohead
     private_constant :ProjectLookup
 
     # api_key::     A project API key ("nohead_sk_...", or "nohead_pk_..." when
-    #               published-only), or a connection's access token. Defaults
-    #               to NOHEAD_API_KEY.
+    #               published-only), or a connection's access token. A
+    #               callable returning it is called before each request, for
+    #               a token that's refreshed. Defaults to NOHEAD_API_KEY.
     # base_url::    The API's address, an http or https URL. Defaults to
     #               NOHEAD_API_URL, as the CLI reads it, then https://api.nohead.io.
     # project_id::  The key's project. Looked up once with GET /v1/me when omitted.
@@ -308,7 +309,7 @@ module Nohead
     def request_headers(method, body, idempotency_key, change_note, if_match)
       defaults = {
         "Accept" => "application/json",
-        "Authorization" => "Bearer #{@api_key}",
+        "Authorization" => "Bearer #{current_key}",
         "Nohead-Client" => "sdk-ruby/#{VERSION}",
         "User-Agent" => "nohead-ruby/#{VERSION} ruby/#{RUBY_VERSION}"
       }
@@ -414,6 +415,16 @@ module Nohead
       return unless headers["nohead-usage-warning"] && self.class.first_warning?(:usage)
 
       warn "[nohead] Over a plan limit: #{headers['nohead-usage-warning']}"
+    end
+
+    # The key, from the api_key callable when given one, which may raise.
+    def current_key
+      return @api_key unless @api_key.respond_to?(:call)
+
+      key = @api_key.call
+      raise Error, "The api_key callable returned no key" unless key.is_a?(String) && !key.empty?
+
+      key
     end
 
     def present(value)

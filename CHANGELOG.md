@@ -5,6 +5,12 @@ Changes to the `nohead` gem that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- `api_key:` takes a callable that returns the key, called before each
+  request: a connection's client keeps working as its OAuth library refreshes
+  the access token. What the callable raises, the call raises.
+
 ## 0.28.0
 
 - `projects.list` and `organizations.list` list the projects a connection

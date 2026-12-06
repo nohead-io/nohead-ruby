@@ -188,6 +188,23 @@ class ClientTest < Minitest::Test
     assert_equal ["/v1/projects", "/v1/organizations"], transport.requests.map(&:path)
   end
 
+  def test_asks_an_api_key_callable_for_the_current_key_before_each_request
+    keys = %w[token_1 token_2]
+    nohead, transport = client([json(200, record("rec_1")), json(200, record("rec_1"))], api_key: -> { keys.shift })
+    nohead.records.get("rec_1")
+    nohead.with_options(timeout: 5).records.get("rec_1")
+    assert_equal(["Bearer token_1", "Bearer token_2"], transport.requests.map { |r| r.headers["Authorization"] })
+  end
+
+  def test_sends_nothing_when_the_api_key_callable_fails
+    refused = -> { raise ArgumentError, "refresh refused" }
+    [[refused, ArgumentError], [-> { "" }, Nohead::Error]].each do |api_key, error|
+      nohead, transport = client([], api_key: api_key)
+      assert_raises(error) { nohead.records.get("rec_1") }
+      assert_empty transport.requests
+    end
+  end
+
   def test_objects_read_like_the_api
     # brand_new: a property the contract does not have yet.
     nohead, = client([raw(json(200, record("rec_1", title: "Hi").merge(brand_new: 1)))])
