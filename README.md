@@ -58,7 +58,7 @@ nohead = Nohead::Client.new(
 
 | Option | Default | |
 |---|---|---|
-| `api_key:` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token. Required. |
+| `api_key:` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token, or a callable returning it. Required. |
 | `base_url:` | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API. |
 | `project_id:` | the key's project | Looked up once with `GET /v1/me` when omitted. Given, it's sent as `Nohead-Project`, which a connection needs. |
 | `max_retries:` | `2` | See [retries](#retries-and-idempotency). |
@@ -87,7 +87,11 @@ nohead.projects.list.each { |project| puts project.name }
 website = Nohead::Client.new(api_key: access_token, project_id: "prj_...")
 ```
 
-An access token lasts an hour: make a new client with the one your OAuth library refreshes.
+An access token lasts an hour. To keep a client, give it a callable that returns the current token, refreshed by your OAuth library: the client calls it before each request, and requests made at the same time call it together, so it should share one refresh: a refresh token works only once.
+
+```ruby
+nohead = Nohead::Client.new(api_key: -> { oauth.access_token })
+```
 
 ## Records
 
