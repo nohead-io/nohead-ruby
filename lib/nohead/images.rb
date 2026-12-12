@@ -28,8 +28,9 @@ module Nohead
     # (the default, also for nil) fits inside the box, "cover" fills it, cropping, "fill" stretches to it.
     # gravity: is what a crop keeps ("sm" for smart, "fp:0.5:0.3" for a focal
     # point); options: any other processing options, as written in a URL
-    # (["bl:2"]). An empty string is the same as leaving an option out. A URL that already has options
-    # (one url made) gets these in place of all of them; a format it names stays unless format: is given.
+    # (["bl:2"]). An empty string is the same as leaving an option out.
+    # A URL that already has options (one this method made) gets these in
+    # place of all of them; a format it names stays unless format: is given.
     def url(image, width: nil, height: nil, fit: "contain", format: nil, quality: nil, dpr: nil,
             gravity: nil, options: [])
       gravity, format = [gravity, format].map { |value| value unless value.to_s.empty? }
