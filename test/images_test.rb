@@ -20,6 +20,18 @@ class ImagesTest < Minitest::Test
     assert_equal at("rs:fit:200:0"), Nohead::Images.url({ "image_url" => BASE }, width: 200, height: 0)
   end
 
+  def test_replaces_the_options_of_a_url_it_made_rather_than_adding_to_them
+    made = Nohead::Images.url(BASE, width: 800, height: 600, quality: 80)
+
+    assert_equal at("rs:fit:400:0"), Nohead::Images.url(made, width: 400)
+    assert_equal BASE, Nohead::Images.url(made)
+    assert_equal "#{at('rs:fit:400:0')}@webp", Nohead::Images.url("#{made}@webp", width: 400)
+    assert_equal "/rs:fit:400:0/plain/0000/0000", Nohead::Images.url("/rs:fit:800:0/plain/0000/0000", width: 400)
+    # A port in the host isn't an option.
+    assert_equal "http://localhost:3002/rs:fit:400:0/plain/0000/0000",
+                 Nohead::Images.url("http://localhost:3002/rs:fit:800:0/plain/0000/0000", width: 400)
+  end
+
   def test_writes_numbers_as_the_other_sdks_do
     assert_equal at("rs:fit:800:600/dpr:2/q:80"),
                  Nohead::Images.url(BASE, width: 800.0, height: 600.0, dpr: 2.0, quality: 80.0)

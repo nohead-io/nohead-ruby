@@ -29,6 +29,8 @@ module Nohead
     # gravity: is what a crop keeps ("sm" for smart, "fp:0.5:0.3" for a focal
     # point); options: any other processing options, as written in a URL
     # (["bl:2"]). An empty string is the same as leaving an option out.
+    # A URL that already has options (one this method made) gets these in
+    # place of all of them; a format it names stays unless format: is given.
     def url(image, width: nil, height: nil, fit: "contain", format: nil, quality: nil, dpr: nil,
             gravity: nil, options: [])
       gravity, format = [gravity, format].map { |value| value unless value.to_s.empty? }
@@ -41,7 +43,7 @@ module Nohead
       quality = number(quality)
       parts = [resize(fit, number(width), number(height)), ("g:#{gravity}" if gravity), ("dpr:#{dpr}" if dpr),
                ("q:#{quality}" if quality), *options].compact
-      base[0...at] + parts.map { |part| "/#{part}" }.join + source(base[at..], format)
+      without_options(base[0...at]) + parts.map { |part| "/#{part}" }.join + source(base[at..], format)
     end
 
     # rs:<fit>:<width>:<height>, or nothing without a size.
@@ -91,6 +93,18 @@ module Nohead
                            "such as sa, mc or co, aren't available): https://docs.nohead.io/guides/images#supported-options"
     end
     private_class_method :check_supported
+
+    # What comes before /plain/ in an image URL, without the options a rendition's URL has there. An
+    # option has a colon (rs:fit:800:0); the host may too, for its port.
+    def without_options(prefix)
+      # After the host, or from the start of a relative URL.
+      host = prefix.index("//")
+      path = host ? prefix.index("/", host + 2) : 0
+      return prefix unless path
+
+      prefix[0...path] + prefix[path..].split("/", -1).reject { |segment| segment.include?(":") }.join("/")
+    end
+    private_class_method :without_options
 
     # The source comes last; a format replaces any the URL already names.
     def source(source, format)
