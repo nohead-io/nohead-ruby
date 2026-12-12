@@ -25,6 +25,8 @@ class ImagesTest < Minitest::Test
 
     assert_equal at("rs:fit:400:0"), Nohead::Images.url(made, width: 400)
     assert_equal BASE, Nohead::Images.url(made)
+    assert_equal "#{at('rs:fit:400:0')}@webp", Nohead::Images.url("#{made}@webp", width: 400)
+    assert_equal "/rs:fit:400:0/plain/0000/0000", Nohead::Images.url("/rs:fit:800:0/plain/0000/0000", width: 400)
     # A port in the host isn't an option.
     assert_equal "http://localhost:3002/rs:fit:400:0/plain/0000/0000",
                  Nohead::Images.url("http://localhost:3002/rs:fit:800:0/plain/0000/0000", width: 400)
