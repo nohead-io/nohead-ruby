@@ -28,7 +28,8 @@ module Nohead
     # (the default, also for nil) fits inside the box, "cover" fills it, cropping, "fill" stretches to it.
     # gravity: is what a crop keeps ("sm" for smart, "fp:0.5:0.3" for a focal
     # point); options: any other processing options, as written in a URL
-    # (["bl:2"]). An empty string is the same as leaving an option out.
+    # (["bl:2"]). An empty string is the same as leaving an option out. A URL that already has options
+    # (one url made) gets these in their place.
     def url(image, width: nil, height: nil, fit: "contain", format: nil, quality: nil, dpr: nil,
             gravity: nil, options: [])
       gravity, format = [gravity, format].map { |value| value unless value.to_s.empty? }
@@ -41,7 +42,7 @@ module Nohead
       quality = number(quality)
       parts = [resize(fit, number(width), number(height)), ("g:#{gravity}" if gravity), ("dpr:#{dpr}" if dpr),
                ("q:#{quality}" if quality), *options].compact
-      base[0...at] + parts.map { |part| "/#{part}" }.join + source(base[at..], format)
+      without_options(base[0...at]) + parts.map { |part| "/#{part}" }.join + source(base[at..], format)
     end
 
     # rs:<fit>:<width>:<height>, or nothing without a size.
@@ -91,6 +92,14 @@ module Nohead
                            "such as sa, mc or co, aren't available): https://docs.nohead.io/guides/images#supported-options"
     end
     private_class_method :check_supported
+
+    # What comes before /plain/ in an image URL, without the options a rendition's URL has there. An
+    # option has a colon (rs:fit:800:0); the host may too, for its port.
+    def without_options(prefix)
+      path = prefix.index("/", prefix.index("//") + 2) or return prefix
+      prefix[0...path] + prefix[path..].split("/", -1).reject { |segment| segment.include?(":") }.join("/")
+    end
+    private_class_method :without_options
 
     # The source comes last; a format replaces any the URL already names.
     def source(source, format)
