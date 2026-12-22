@@ -8,13 +8,14 @@ require_relative "local_server"
 class NetworkTest < Minitest::Test
   include Helpers
 
-  # Short, to keep the waits short; the handlers' gaps stay well inside it.
-  TIMEOUT = 0.15
+  # For the tests about timeouts: short, to keep the waits short, with the
+  # handlers' gaps well inside it. The others' leaves room for a busy machine.
+  SHORT = 0.15
 
-  def serve(handler, max_retries: 0, host: "127.0.0.1", &)
+  def serve(handler, max_retries: 0, host: "127.0.0.1", timeout: 5, &)
     LocalServer.open(handler, host: host) do |server|
       nohead = Nohead::Client.new(api_key: "nohead_sk_test", base_url: server.url(""), project_id: "prj_1",
-                                  max_retries: max_retries, timeout: TIMEOUT)
+                                  max_retries: max_retries, timeout: timeout)
       yield nohead, server
     end
   end
@@ -83,7 +84,7 @@ class NetworkTest < Minitest::Test
   # Net::HTTP would send it again once on its own, with the pipe already read.
   def test_sends_a_stream_that_stalls_once
     reader = pipe("hello")
-    serve(uploads(->(_, _) { sleep }), max_retries: 2) do |nohead, server|
+    serve(uploads(->(_, _) { sleep }), max_retries: 2, timeout: SHORT) do |nohead, server|
       error = assert_raises(Nohead::UploadError) { nohead.assets.upload(reader, byte_size: 5) }
       assert_kind_of Nohead::TimeoutError, error.cause
       assert_equal %w[POST PUT], server.requests.map(&:method)
@@ -114,14 +115,14 @@ class NetworkTest < Minitest::Test
     handler = lambda do |_, socket|
       head(socket, body)
       pieces.each do |piece| # nine gaps of a quarter of the timeout: 2.25 timeouts in all
-        sleep(TIMEOUT / 4)
+        sleep(SHORT / 4)
         socket.write(piece)
       end
     end
-    serve(handler) do |nohead|
+    serve(handler, timeout: SHORT) do |nohead|
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       assert_equal "Slow", nohead.records.get("rec_1").data["title"]
-      assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :>, 2 * TIMEOUT
+      assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :>, 2 * SHORT
     end
   end
 
@@ -136,9 +137,9 @@ class NetworkTest < Minitest::Test
       end
     }
     stalls.each do |where, handler|
-      serve(handler) do |nohead, server|
+      serve(handler, timeout: SHORT) do |nohead, server|
         error = assert_raises(Nohead::TimeoutError, where) { nohead.records.get("rec_1") }
-        assert_equal "The request to 127.0.0.1 timed out after #{TIMEOUT} s", error.message
+        assert_equal "The request to 127.0.0.1 timed out after #{SHORT} s", error.message
         assert_equal 1, server.connections, "sent once: the client's retries are the only ones"
       end
     end

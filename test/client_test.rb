@@ -93,9 +93,9 @@ class ClientTest < Minitest::Test
     assert_equal "application/json", transport.requests.first.headers["Accept"]
   end
 
-  def test_version_matches_the_changelog
-    assert_includes File.read(File.expand_path("../CHANGELOG.md", __dir__), encoding: "UTF-8"),
-                    "## #{Nohead::VERSION}"
+  def test_version_is_the_changelogs_latest
+    changelog = File.read(File.expand_path("../CHANGELOG.md", __dir__), encoding: "UTF-8")
+    assert_equal changelog[/^## (\d+\.\d+\.\d+)$/, 1], Nohead::VERSION
   end
 
   ME = { object: "principal", type: "api_key", user: nil,
