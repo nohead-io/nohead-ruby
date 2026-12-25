@@ -3034,7 +3034,7 @@
       "post": {
         "operationId": "assets_complete",
         "summary": "Complete an upload",
-        "description": "Step 2 of uploading a file: verifies the uploaded file (it exists, with the\ndeclared size and content type), reads the dimensions\nof an image or, where they can be read, of an MP4, M4V, QuickTime or WebM video,\nand marks the asset `ready`. Only ready assets can be used in records.\nSafe to retry: a ready asset is returned unchanged. `422 upload_missing` means the file has not\nbeen uploaded yet; `422 upload_mismatch` means it differed from what was\ndeclared, and the asset is marked `failed` (completing it again is\n`409 upload_failed`: start a new upload). `409 upload_changed` if the\nfile was uploaded again while it was being checked: complete it again.\nWebhooks get `asset.created` now, when the asset is ready.\n",
+        "description": "Step 2 of uploading a file: verifies the uploaded file (it exists, with the\ndeclared size and content type), reads the dimensions of an image or\na video where it can (`width` says of which types), and marks the\nasset `ready`, with or without them. Only ready assets can be used in records.\nSafe to retry: a ready asset is returned unchanged. `422 upload_missing` means the file has not\nbeen uploaded yet; `422 upload_mismatch` means it differed from what was\ndeclared, and the asset is marked `failed` (completing it again is\n`409 upload_failed`: start a new upload). `409 upload_changed` if the\nfile was uploaded again while it was being checked: complete it again.\nWebhooks get `asset.created` now, when the asset is ready.\n",
         "tags": [
           "assets"
         ],
