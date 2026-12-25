@@ -160,7 +160,7 @@ nohead.records.get(id, rich_text: "text").data["body"][0, 160] # an excerpt
 
 - With `"html"`, `"markdown"` or `"text"`, the field's value is a string instead of the document, in records embedded with `expand:` too. `"document"` is the default.
 - The methods that return records or drafts take `rich_text:`, and so does `records.diff`, for its changes' `before` and `after` (a revert preview's `changes` follow it too); a call's value wins over the client's, and other methods never send it.
-- HTML has every text and attribute escaped, ready to put in a page. Images and videos come with their URLs, so they need no `expand:`.
+- HTML has every text and attribute escaped, ready to put in a page. Images and videos come with their URLs, so they need no `expand:`. One whose asset is deleted is left out, though its URL works until the asset is purged.
 - Record history (`records.revisions.list` and `get`) and webhook events keep documents.
 - `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too), the text a field's `min_length` and `max_length` count.
 - A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `rich_text: "html"` on the client, writes answer with HTML too.
