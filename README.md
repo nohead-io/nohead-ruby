@@ -116,7 +116,7 @@ photo = agent&.expanded&.photo # an asset, or nil
 photos = listing.expanded.photos # a list of assets
 ```
 
-A single relation or asset is `nil` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the images and videos it shows.
+A single relation or asset is `nil` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to a list of the assets of its images and videos.
 
 **Upserts.** With `upsert_on:`, the key of a `unique` field, `create` updates the record holding that value instead, if one exists, so a content sync can run again without duplicates: `nohead.records.create("products", data: { sku: "TEE-01", title: "Tee" }, upsert_on: "sku")`.
 
