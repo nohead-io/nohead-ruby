@@ -282,7 +282,7 @@ Nohead::Images.url(asset, width: 1200, height: 630, fit: "cover", gravity: "sm",
 Nohead::Images.url(asset.image_url, width: 400, dpr: 2, options: ["bl:2"])
 ```
 
-Thumbnails: an image's `preview_url` fits in 640×640, as WebP.
+Thumbnails: an image's or a video's `preview_url` fits in 640×640, as WebP. A video's `poster_url`, a frame to show before it plays, takes the same options as an `image_url`: `Nohead::Images.url(asset.poster_url, width: 800)`. Both are empty for a few seconds after a video's upload, while its poster is made.
 
 **What `upload` accepts:** a path (String or Pathname), or an IO opened in binary mode. For bytes in memory, pass `StringIO.new(bytes)`.
 
