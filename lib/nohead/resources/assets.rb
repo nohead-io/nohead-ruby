@@ -81,8 +81,8 @@ module Nohead
 
       # Renames the asset (`filename:`) or sets its `alt:` text (nil or ""
       # clears it). The file itself can't change: upload a new asset for that.
-      # `alt` is the default wherever the asset is used. A deleted asset is a
-      # ConflictError: restore it first.
+      # An image or a video in rich text has an `alt` of its own, which this
+      # doesn't change. A deleted asset is a ConflictError: restore it first.
       def update(asset, idempotency_key: nil, **params)
         @client.request("assets_update", path: { asset_id: asset }, body: body_of(params),
                                          idempotency_key: idempotency_key)

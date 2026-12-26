@@ -116,7 +116,7 @@ photo = agent&.expanded&.photo # an asset, or nil
 photos = listing.expanded.photos # a list of assets
 ```
 
-A single relation or asset is `nil` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the assets its images show.
+A single relation or asset is `nil` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to a list of the assets of its images and videos.
 
 **Upserts.** With `upsert_on:`, the key of a `unique` field, `create` updates the record holding that value instead, if one exists, so a content sync can run again without duplicates: `nohead.records.create("products", data: { sku: "TEE-01", title: "Tee" }, upsert_on: "sku")`.
 
@@ -160,9 +160,10 @@ nohead.records.get(id, rich_text: "text").data["body"][0, 160] # an excerpt
 
 - With `"html"`, `"markdown"` or `"text"`, the field's value is a string instead of the document, in records embedded with `expand:` too. `"document"` is the default.
 - The methods that return records or drafts take `rich_text:`, and so does `records.diff`, for its changes' `before` and `after` (a revert preview's `changes` follow it too); a call's value wins over the client's, and other methods never send it.
-- HTML has every text and attribute escaped, ready to put in a page. Images come with their URLs, so they need no `expand:`.
+- HTML has every text and attribute escaped, ready to put in a page. Images and videos come with their URLs, so they need no `expand:`.
+- To show videos, read HTML: Markdown writes an image and a video alike, as `![alt](url)`, so most renderers make a video an `<img>`, which doesn't play.
 - Record history (`records.revisions.list` and `get`) and webhook events keep documents.
-- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too), the text a field's `min_length` and `max_length` count.
+- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too), the text a field's `min_length` and `max_length` count.
 - A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `rich_text: "html"` on the client, writes answer with HTML too.
 
 ## Pagination
@@ -295,7 +296,7 @@ Thumbnails: an image's `preview_url` fits in 640×640, as WebP.
 
 **Resuming:** with an `idempotency_key:`, running the same upload again resumes it: the key starts the upload, and an asset that is already `ready` comes back without sending the bytes again. Once the upload's URL has expired (its `upload.expires_at`), it raises `UploadError`: start over with a new key.
 
-**Renaming and alt text:** `update` changes an asset's `filename:` and `alt:` text, the default wherever the asset is used (`expand:` returns it with the asset). The file itself never changes.
+**Renaming and alt text:** `update` changes an asset's `filename:` and `alt:` text (`expand:` returns it with the asset). An image or a video in rich text has an `alt` of its own, which this doesn't change. The file itself never changes.
 
 ```ruby
 nohead.assets.update(asset.id, alt: "The spring menu, on a chalkboard")
