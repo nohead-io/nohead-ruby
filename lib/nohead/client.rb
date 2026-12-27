@@ -67,10 +67,13 @@ module Nohead
     #               returned: "document" (the API's default), "html",
     #               "markdown" or "text". A method's own `rich_text:` wins.
     #
-    # An empty string is the same as leaving an option out.
+    # An empty api_key raises: the one in NOHEAD_API_KEY may be another
+    # project's. Any other empty string is the same as leaving the option out.
     def initialize(api_key: nil, base_url: nil, project_id: nil, max_retries: 2, timeout: 60,
                    headers: {}, warnings: true, on_retry: nil, rich_text: nil, transport: Transport.new)
-      @api_key = present(api_key) || present(ENV.fetch("NOHEAD_API_KEY", nil)) or
+      raise Error, "Missing API key: the api_key given is empty" if api_key == ""
+
+      @api_key = api_key || present(ENV.fetch("NOHEAD_API_KEY", nil)) or
         raise Error, "Missing API key: pass api_key or set NOHEAD_API_KEY"
       # NOHEAD_API_URL, as the CLI reads it, so one environment points both
       # at the same API.
