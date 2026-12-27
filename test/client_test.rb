@@ -38,10 +38,17 @@ class ClientTest < Minitest::Test
     end
   end
 
-  def test_empty_options_are_unset
+  def test_refuses_an_empty_api_key_whatever_the_environment_has
+    with_env("NOHEAD_API_KEY" => "nohead_sk_env") do
+      error = assert_raises(Nohead::Error) { Nohead::Client.new(api_key: "") }
+      assert_equal "Missing API key: the api_key given is empty", error.message
+    end
+  end
+
+  def test_other_empty_options_are_unset
     with_env("NOHEAD_API_KEY" => "nohead_sk_env", "NOHEAD_API_URL" => "https://env.test") do
       transport = FakeTransport.new([json(200, ME), page([])])
-      Nohead::Client.new(api_key: "", base_url: "", project_id: "", transport: transport).collections.list
+      Nohead::Client.new(api_key: nil, base_url: "", project_id: "", transport: transport).collections.list
       assert_equal(%w[https://env.test/v1/me https://env.test/v1/projects/prj_9/collections],
                    transport.requests.map(&:url))
       assert_equal "Bearer nohead_sk_env", transport.requests.first.headers["Authorization"]

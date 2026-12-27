@@ -118,9 +118,8 @@ module Nohead
         @client.request("records_get_publication", path: { record_id: record })
       end
 
-      # When the record publishes or unpublishes on its own. Raises
-      # NotFoundError (detail code `not_scheduled`) for a record with no
-      # schedule.
+      # When the record publishes or unpublishes on its own. With no schedule,
+      # `publish_at` and `unpublish_at` are nil.
       def get_schedule(record)
         @client.request("records_get_schedule", path: { record_id: record })
       end

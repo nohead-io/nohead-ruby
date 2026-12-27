@@ -68,7 +68,7 @@ nohead = Nohead::Client.new(
 | `on_retry:` | | Called before each retry's wait. See [retries](#retries-and-idempotency). |
 | `rich_text:` | `"document"` | How rich text fields read: see [rich text](#rich-text). |
 
-An empty string is the same as leaving an option out (`api_key: ""` reads `NOHEAD_API_KEY`), and an empty environment variable the same as an unset one.
+An `api_key:` you pass is the only key the client uses: an empty string raises rather than fall back to `NOHEAD_API_KEY` (`nil` is the same as leaving it out). Any other empty string is the same as leaving the option out, and an empty environment variable the same as an unset one.
 
 `with_options` gives a copy of the client with other settings (`timeout:`, `max_retries:`, `headers:`, added to the client's, `on_retry:` and `rich_text:`), sharing its project lookup:
 
