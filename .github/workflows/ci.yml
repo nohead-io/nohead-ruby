@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every supported Ruby release (nohead.gemspec "required_ruby_version").
-        ruby: ["3.3", "3.4", "4.0"]
+        ruby: ["3.3", "3.4", "4.0", "4.1"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
